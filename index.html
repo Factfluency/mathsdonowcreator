@@ -2937,8 +2937,8 @@ G('b',3,7,1,'Describing number patterns',[
 const arT=(r,neg)=>{const a=r.int(2,30),d=neg?-r.int(3,9):r.int(3,12);return[i=>a+(neg?20:0)+d*i,d]},geT=r=>{const k=r.pick([2,3,10,5]),a=r.int(1,k===2?9:5);return[i=>a*k**i,k]};
 G('b',3,7,2,'Arithmetic and geometric sequences',[
  r=>{const[f,d]=arT(r,r.f()<.4);return LK(`Here is an arithmetic sequence: ${m(sqs(f,4)+', …')}`,T('State the common difference.',N(d),m(`${N(f(1))} - ${N(f(0))}`)),T('Write the next two terms.',m(`${N(f(4))}, ${N(f(5))}`),`${d<0?'Subtract':'Add'} ${Math.abs(d)} each time.`))},
- r=>{const g=r.f()<.5,[f,d]=g?geT(r):arT(r,r.f()<.3);return Q('',K(2,T(`Is the sequence arithmetic or geometric? State the common difference or ratio. ${m(sqs(f,4)+', …')}`,g?`Geometric, ratio ${d}`:`Arithmetic, difference ${m(N(d))}`,m(g?`${N(f(1))} ÷ ${N(f(0))} = ${d} \\t{ and } ${N(f(2))} ÷ ${N(f(1))} = ${d}`:`${N(f(1))} - ${N(f(0))} = ${N(d)} \\t{ and } ${N(f(2))} - ${N(f(1))} = ${N(d)}`))))},
- r=>{const g=r.f()<.5,k=2,a=r.int(3,9)*8,[f]=g?[i=>a/k**i]:[(d=>(b=>i=>round(b+d*i,1))(r.int(2,9)))(r.pick([.5,1.5,2.5,-1.5,-.5]))];return Q('',K(2,T(`Write the next three terms of the ${g?'geometric':'arithmetic'} sequence. ${m(sqs(f,3)+', …')}`,m([3,4,5].map(i=>N(round(f(i),4))).join(', ')),g?`The ratio is ${m(F(1,2))}, so halve each time.`:`The difference is ${m(N(round(f(1)-f(0),1)))}.`)))}]);
+ r=>{const g=r.f()<.5,[f,d]=g?geT(r):arT(r,r.f()<.3);return Q('',K(2,T(`Is the sequence arithmetic or geometric? State the common difference or ratio: ${m(sqs(f,4)+', …')}`,g?`Geometric, ratio ${d}`:`Arithmetic, difference ${m(N(d))}`,m(g?`${N(f(1))} ÷ ${N(f(0))} = ${d} \\t{ and } ${N(f(2))} ÷ ${N(f(1))} = ${d}`:`${N(f(1))} - ${N(f(0))} = ${N(d)} \\t{ and } ${N(f(2))} - ${N(f(1))} = ${N(d)}`))))},
+ r=>{const g=r.f()<.5,k=2,a=r.int(3,9)*8,[f]=g?[i=>a/k**i]:[(d=>(b=>i=>round(b+d*i,1))(r.int(2,9)))(r.pick([.5,1.5,2.5,-1.5,-.5]))];return Q('',K(2,T(`Write the next three terms of the ${g?'geometric':'arithmetic'} sequence: ${m(sqs(f,3)+', …')}`,m([3,4,5].map(i=>N(round(f(i),4))).join(', ')),g?`The ratio is ${m(F(1,2))}, so halve each time.`:`The difference is ${m(N(round(f(1)-f(0),1)))}.`)))}]);
 G('b',3,7,3,'The rule for the nth term',[
  r=>{const d=r.int(2,9),c=r.int(1,9)*sg(r);return Q('',T(`The rule for a sequence is ${m(`t_n = ${d}n ${pm(c)}`)}. Find ${m('t_{10}')}.`,m(`t_{10} = ${10*d+c}`),m(`${d} × 10 ${pm(c)}`)))},
  r=>{const d=r.int(2,9),c=r.int(1,9)*sg(r);return Q('',K(2,T(`Find a rule for ${m('t_n')}: ${m(sqs(i=>d+c+d*i,4)+', …')}`,m(`t_n = ${d}n ${pm(c)}`),`The difference is ${d}, so the rule starts with ${m(d+'n')}.`,`The first term is ${m(N(d+c))}: ${m(`${d} × 1 ${pm(c)}`)}`)))},
@@ -7473,16 +7473,26 @@ function questionRows0(q,num,{centre}={}){
     const rows=[{s:`**Question ${num}**`,k:1.02}];
     if(its.length===1){
       const it=its[0],isM=short(it.q);
-      if(isM){rows.push({s:one(q.stem),gap:.35},{s:it.q,gap:1.1,center:true,k:1.25})}
-      else rows.push({s:generic(q.stem)&&it.q?it.q+mk(it):q.stem+(it.q?' '+it.q:'')+mk(it),gap:.35});
-    }else{if(q.stem)rows.push({s:q.stem,gap:.35});its.forEach((it,i)=>rows.push({label:LET[i]+')',s:it.q+mk(it),gap:.3}))}
+      if(isM){rows.push({s:headS(one(q.stem),its),gap:.35},{s:it.q,gap:1.1,center:true,k:1.25})}
+      else rows.push({s:generic(q.stem)&&it.q?it.q+mk(it):lineS(q.stem,it.q,' ')+mk(it),gap:.35});
+    }else{if(q.stem)rows.push({s:headS(q.stem,its),gap:.35});its.forEach((it,i)=>rows.push({label:LET[i]+')',s:it.q+mk(it),gap:.3}))}
     return rows;
   }
   const lab=`${num}.`;if(!q.stem&&its.length===1)return[{label:lab,s:its[0].q+mk(its[0])}];
-  if(its.length===1){const it=its[0];return it.q&&/^@/.test(it.q)?[{label:lab,s:q.stem},{label:'',s:it.q,gap:.5,indent:1.4,k:1.12}]:[{label:lab,s:generic(q.stem)&&it.q?it.q+mk(it):q.stem+(it.q?' '+it.q:'')+mk(it)}]}
-  return[{label:lab,s:q.stem||'\u00a0'},...its.map((it,i)=>({label:LET[i]+')',s:it.q+mk(it),gap:.38,indent:.15}))];
+  if(its.length===1){const it=its[0];return it.q&&/^@/.test(it.q)?[{label:lab,s:headS(q.stem,its)},{label:'',s:it.q,gap:.5,indent:1.4,k:1.12}]:[{label:lab,s:generic(q.stem)&&it.q?it.q+mk(it):lineS(q.stem,it.q,' ')+mk(it)}]}
+  return[{label:lab,s:headS(q.stem,its)||'\u00a0'},...its.map((it,i)=>({label:LET[i]+')',s:it.q+mk(it),gap:.38,indent:.15}))];
 }
 /* stems such as "Fractions." only introduce several parts, so drop them when one part stands alone */
+/* an instruction that leads straight into the maths has no full stop (Laura, 2026-12-30): "Solve" then the equation. Full sentences keep theirs */
+const INSTR=/^(Solve|Simplify|Evaluate|Expand|Factorise|Calculate|Write|Find|State|Use|Rationalise|Order|Rearrange|Cancel|Name|Estimate|Fill|Convert|Show|Round|Complete|Express|Rewrite|Multiply|Divide|Work|Set|Add|Subtract|Make|Change|Determine|Identify|Compare|Double|Halve)\b/;
+const VERBS=/^(Solve|Simplify|Evaluate|Expand|Factorise|Calculate|Convert|Rationalise)( and (simplify|evaluate)| fully| completely)?\.$/;
+const GER={Give:'giving',Write:'writing',Leave:'leaving',Show:'showing',Use:'using',Round:'rounding'};
+const mStart=q=>/^@/.test(q)&&!/[.?]$/.test(q);
+const noStop=s=>{const t=s.replace(/\. Write with positive/,', using positive').replace(/\. Leave (in|as)\b/,', leaving your answer $1').replace(/^Solve\. @(\w)@ is positive/,'Solve, where @$1@ is positive').replace(/\. (Give|Write|Leave|Show|Use|Round)\b/g,(_,v)=>', '+GER[v]).replace(/\. (State|Simplify)\b/g,(_,v)=>' and '+v.toLowerCase()).replace(/\. (All|Each)\b/g,(_,v)=>', where '+v.toLowerCase());return/\.\s+[A-Z]/.test(t)?s:t.replace(/\.$/,'')};
+/* the stem on its own line, with the maths or the parts under it */
+const headS=(s,its)=>!s?s:VERBS.test(s)||generic(s)&&s.split(' ').length<4&&!/cross|shown/.test(s)||INSTR.test(s)&&its.every(i=>mStart(i.q))?noStop(s):s;
+/* the stem and the maths on one line: "Solve x + 2 = 5", "Find the exact value: sin 60°" */
+const lineS=(s,q,gap)=>{if(!s||!q)return s||q||'';if(VERBS.test(s)&&/^[@\d$a-z−-]/.test(q))return s.slice(0,-1)+gap+q;if(!INSTR.test(s)||!mStart(q))return s+gap+q;const t=noStop(s);return t+(t===s||/[=<>:]$/.test(t)?'':':')+gap+q};
 const generic=s=>/^(Rounding( and estimating)?|Convert|Index law \d)\.$/.test(s)||/^[^.\d]{1,40}\.$/.test(s)&&!/^(Evaluate|Simplify|Solve|Calculate|Write|Convert|Order|Use|Find|Estimate|Round|Fill|Express|Give|Lengths)/.test(s);
 /* a bare calculation or a few words, shown centred */
 const short=q=>/^@[^@]*@$/.test(q)||(q&&!/[.?:]/.test(q.replace(/@[^@]*@|\d\.\d/g,''))&&plain(q).length<42);
@@ -7546,14 +7556,14 @@ function partRow(items,from,width,size){
 /* one question at one text size, so every question on the slide has the same size */
 function listItem(q,num,w,z,f=1.25){
   const D=q.dia,k=D?Math.min(f*z/28,w*.42/D.w,184*f/D.h*z/28):0,dw=D?D.w*k+26:0,tw=w-dw-z*1.5,its=q.items,one1=its.length===1,lab=words(num+'.',z,true)[0];let o;
-  if(one1){const it=its[0],s=(generic(q.stem)&&it.q&&!/^@/.test(it.q)?it.q:[q.stem,it.q].filter(Boolean).join('\u2002'))+mk(it);o=stack([{s},...(q.mc?[optRow(q,{gap:.35})]:[])],tw,z)}
-  else{const head=q.stem?stack([{s:q.stem}],tw,z):null,g=head?z*.4:0,pr=partRow(its,0,tw,z),b=pr.w<=tw+1?pr:stack(its.map((it,i)=>({label:LET[i]+')',s:it.q+mk(it),gap:i?.3:0})),tw,z);o={h:(head?head.h+g:0)+b.h,w:Math.max(head?head.w:0,b.w),svg:(X,Y)=>(head?head.svg(X,Y):'')+b.svg(X,Y+(head?head.h+g:0))}}
-  const first=para(one1?[q.stem,its[0].q].filter(Boolean).join(' '):q.stem||its[0].q,tw,z);
+  if(one1){const it=its[0],s=(generic(q.stem)&&it.q&&!/^@/.test(it.q)?it.q:lineS(q.stem,it.q,'\u2002'))+mk(it);o=stack([{s},...(q.mc?[optRow(q,{gap:.35})]:[])],tw,z)}
+  else{const head=q.stem?stack([{s:headS(q.stem,its)}],tw,z):null,g=head?z*.4:0,pr=partRow(its,0,tw,z),b=pr.w<=tw+1?pr:stack(its.map((it,i)=>({label:LET[i]+')',s:it.q+mk(it),gap:i?.3:0})),tw,z);o={h:(head?head.h+g:0)+b.h,w:Math.max(head?head.w:0,b.w),svg:(X,Y)=>(head?head.svg(X,Y):'')+b.svg(X,Y+(head?head.h+g:0))}}
+  const first=para(one1?lineS(q.stem,its[0].q,' '):q.stem||its[0].q,tw,z);
   return{h:Math.max(o.h,D?D.h*k:0),w:o.w-tw>1?1e9:0,svg:(X,Y)=>lab.svg(X,Y+first.base,COL.house)+o.svg(X+z*1.5,Y)+(D?D.svg(X+w-D.w*k,Y,k):'')};
 }
 function slideList(dn,reveal){
   const f=dn.fluency;let s=frame5(dn),top=72;const warn=[];
-  if(f){s+=line1('**1.**  '+f.head,44,92,25,{})+fluencyStrip(f,54,102,1190,tall(dn)?166:120,reveal);top=tall(dn)?280:234}
+  if(f){s+=line1('**1.**  '+f.head.replace(/\.$/,''),44,92,25,{})+fluencyStrip(f,54,102,1190,tall(dn)?166:120,reveal);top=tall(dn)?280:234}
   const Q=dn.questions,n=Q.length,room=H-12-top,pad=z=>z*1.05,num=i=>i+(f?2:1);let z=32,L,sum;
   fitz:for(;z>=13;z-=.5)for(const f of[1.25,1,.8]){L=Q.map((q,i)=>listItem(q,num(i),LISTW-40,z,f));sum=L.reduce((t,o)=>t+o.h+pad(z)+(Q.some(q=>q.calc)?8:0),0);if(sum<=room&&L.every(o=>!o.w))break fitz}
   if(z<13){warn.push(0);z=13}
@@ -7564,7 +7574,7 @@ function slideList(dn,reveal){
 /* the question slide. answers: 'none' | 'steps' (fluency only) */
 function slideQuestions(dn,fluencyReveal='none'){
   if(STYLES[dn.style].list)return slideList(dn,fluencyReveal);const five=dn.style===5,warn=[];let s=frame5(dn);
-  if(five){s+=line1('**1.**  '+dn.fluency.head,44,90,25,{});s+=fluencyStrip(dn.fluency,54,100,1190,tall(dn)?166:118,fluencyReveal)}
+  if(five){s+=line1('**1.**  '+dn.fluency.head.replace(/\.$/,''),44,90,25,{});s+=fluencyStrip(dn.fluency,54,100,1190,tall(dn)?166:118,fluencyReveal)}
   dn.questions.forEach((q,i)=>{const b=(five?boxes5(tall(dn)):BOX4)[i],p=five?14:24;s+=rect(b.x,b.y,b.w,b.h,'#fff',COL.house,2.2,4);const o=boxQuestion(q,i+(five?2:1),b.x+p,b.y+(five?8:14),b.w-2*p,b.h-(five?16:26),!five);s+=o.svg+calcTag(q,b.x+b.w-10,b.y+b.h-34);if(o.over)warn.push(i)});
   return{svg:svgWrap(s,dn.title+' questions'),over:warn,steps:five&&fluencyReveal==='steps'?dn.fluency.items.length:0};
 }
@@ -7573,7 +7583,7 @@ function slideSolution(dn,i){
   const q=dn.questions[i],five=dn.style!==4,its=usedItems(q,!five),num=i+(dn.fluency?2:1),step={n:0};
   let s=rect(0,0,W,64,'#dbe7f8')+line1(`**Question ${num}: worked solution**`,36,43,27,{},COL.house)+dtext(W-30,42,dn.title,{size:20,anchor:'end',color:COL.house});
   const D=q.dia||(q.tree?factorTree(q.tree):null),x=40,w=W-80;let top=84;
-  const lone=its.length===1,single=lone?its[0]:null,stem=lone?(generic(q.stem)&&single.q?single.q:(five?q.stem:one(q.stem))+(single.q?'  '+single.q:'')):q.stem||'\u00a0';
+  const lone=its.length===1,single=lone?its[0]:null,stem=lone?(generic(q.stem)&&single.q?single.q:lineS(five?q.stem:one(q.stem),single.q,'  ')):headS(q.stem,its)||'\u00a0';
   let tw=w,dsvg='';
   if(D){const wide=D.w/D.h>3,k=wide?1.35:Math.min(1.25,560/D.h,520/D.w);
     if(!wide){const g=D.svg(W-40-D.w*k,top+(H-top-D.h*k)/2-10,k);dsvg=q.tree?`<g data-step="1">${g}</g>`:g;if(q.tree)step.n=1;tw=w-D.w*k-30}}
@@ -7590,12 +7600,12 @@ function slideSolution(dn,i){
 /* all solutions on one page, for printing or leaving with another teacher */
 function slideAllSolutions(dn){
   const five=dn.style!==4,L=STYLES[dn.style].list;let s=frame5(dn,' solutions');
-  if(dn.fluency){s+=line1('**1.**  '+dn.fluency.head,44,90,25,{});s+=fluencyStrip(dn.fluency,54,100,1190,tall(dn)?166:118,'all')}
+  if(dn.fluency){s+=line1('**1.**  '+dn.fluency.head.replace(/\.$/,''),44,90,25,{});s+=fluencyStrip(dn.fluency,54,100,1190,tall(dn)?166:118,'all')}
   const Bs=L?boxesL(dn.questions.length,!dn.fluency?72:tall(dn)?278:230):[five?boxes5(tall(dn)):BOX4];
   const draw=B=>{let s='',min=99;const over=[];
   dn.questions.forEach((q,i)=>{
     const b=B[i],p=five?12:18,num=i+(dn.fluency?2:1),its=usedItems(q,!five),x=b.x+p,y=b.y+8,w=b.w-2*p,h=b.h-14;s+=rect(b.x,b.y,b.w,b.h,'#fff',COL.house,2.2,4);
-    const lone=its.length===1,head=lone?(generic(q.stem)&&its[0].q?its[0].q:(five?q.stem:one(q.stem))+(its[0].q?'  '+its[0].q:'')):q.stem||'\u00a0',groups=its.map((it,j)=>solRows(q.mc?{...it,L:OPL[q.mc.k]}:it,lone?'':LET[j]+')',{showQ:!lone}));
+    const lone=its.length===1,head=lone?(generic(q.stem)&&its[0].q?its[0].q:lineS(five?q.stem:one(q.stem),its[0].q,'  ')):headS(q.stem,its)||'\u00a0',groups=its.map((it,j)=>solRows(q.mc?{...it,L:OPL[q.mc.k]}:it,lone?'':LET[j]+')',{showQ:!lone}));
     const D=q.dia&&q.dia.w/q.dia.h<3?q.dia:null,k=D?Math.min(.62,h/D.h):0,dw=D?D.w*k+12:0;
     const mkF=side=>z=>{const a=stack([{label:`${num}.`,s:head}],w-dw,z),g=side?columns(groups,w-dw,z,1.2):stack(groups.flatMap((r,j)=>j?[{...r[0],gap:.35},...r.slice(1)]:r),w-dw,z);return{h:a.h+g.h+z*.25,w:Math.max(a.w,g.w),svg:(X,Y)=>a.svg(X,Y)+g.svg(X,Y+a.h+z*.25)}};
     let o=fit(mkF(false),w-dw,h,L?26:five?20:25,9);if(groups.length>1){const c=fit(mkF(true),w-dw,h,L?26:five?20:25,9);if(!c.over&&(o.over||c.size>o.size))o=c}
